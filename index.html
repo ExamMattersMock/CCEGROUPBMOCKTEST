@@ -177,7 +177,7 @@
       <div class="dash-grid">
         <div>
           <div class="card">
-            <div class="card-header"><div class="card-title">Candidate Login &amp; Access Pass</div><span class="badge badge-dark">Zero-Leak Server Grading</span></div>
+            <div class="card-header"><div class="card-title">Candidate Login &amp; Access Pass</div></div>
             <div class="form-grid">
               <div class="form-group"><label for="inpName">Full Name</label><input id="inpName" class="input" type="text" maxlength="60" /></div>
               <div class="form-group"><label for="inpMobile">Mobile Number (10 Digits)</label><input id="inpMobile" class="input" type="tel" maxlength="10" /></div>
@@ -581,18 +581,10 @@ async function finalizeExam(reason) {
 function openWhatsAppPro() {
   const name = (inpName.value.trim() || STATE.studentName || "Aspirant");
   const mobile = (cleanMobile(inpMobile.value) || STATE.studentMobile || "Not Entered");
-  const codeLine = STATE.assignedProCode ? `Assigned Pro Pass Code: ${STATE.assignedProCode}\n` : "";
   const msg =
-    `Hello Exam Matters Team,\n\n` +
-    `I want to activate my GSSSB CCE Group-B Mains (Advt. 378/202526) CBT Pro Pass (${CONFIG.PRO_PRICE}).\n` +
+    `(Advt. 378/202526) CBT Pro Pass (${CONFIG.PRO_PRICE}).\n` +
     `Candidate Name: ${name}\n` +
-    `Registered Mobile: ${mobile}\n` +
-    codeLine +
-    `Included Benefits:\n` +
-    `- 10 Full Mocks (200 MCQs, auto-paced before 27 Jan 2027)\n` +
-    `- 100 Mini MCQs / Day + No-Repeat Shield\n` +
-    `- Mistake Notebook Revision + Weekly Progress Report\n` +
-    `- Watermarked Response Sheet PDF\n\n` +
+    `Registered Mobile: ${mobile}\n\n` +
     `Please share payment QR / UPI details so I can send the screenshot for approval.`;
   window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
 }
