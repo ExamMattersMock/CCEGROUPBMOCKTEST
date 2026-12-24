@@ -188,11 +188,11 @@
             </div>
             <div id="quotaBox" class="quota-box">
               <div class="quota-top">
-                <div><div style="font-size:0.86rem;font-weight:700;" id="quotaTitle">Free Trial Mode (MAINSFREE)</div><div style="font-size:0.78rem;color:var(--muted);" id="quotaSub">Pro Pass (₹149): 2 Full Mocks/Week + 100 Mini MCQs/Day</div></div>
+                <div><div style="font-size:0.86rem;font-weight:700;" id="quotaTitle">Free Trial Mode (MAINSFREE)</div><div style="font-size:0.78rem;color:var(--muted);" id="quotaSub">Pro Pass (₹149): 10 Full Mocks (before 27 Jan 2027) + 100 Mini MCQs/Day</div></div>
                 <button id="btnGetProPass" type="button" class="btn btn-whatsapp btn-sm" onclick="openWhatsAppPro()">Get Pro Pass (₹149)</button>
               </div>
               <div id="proQuotaSplit" class="quota-split hidden">
-                <div class="quota-pill-card"><div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;"><span>Weekly Full Mocks</span><span id="lblWeeklyFull" style="color:var(--blue);">2 / 2 Left</span></div><div class="quota-bar-wrap"><div id="barWeeklyFull" class="quota-bar-fill" style="width:100%;"></div></div><div style="font-size:0.7rem;color:var(--muted);margin-top:3px;">Resets Monday 12:00 AM</div></div>
+                <div class="quota-pill-card"><div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;"><span>Weekly Full Mocks</span><span id="lblWeeklyFull" style="color:var(--blue);">2 / 2 Left</span></div><div class="quota-bar-wrap"><div id="barWeeklyFull" class="quota-bar-fill" style="width:100%;"></div></div><div id="lblWeeklySub" style="font-size:0.7rem;color:var(--muted);margin-top:3px;">Resets Monday 12:00 AM</div></div>
                 <div class="quota-pill-card"><div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;"><span>Daily Mini MCQs</span><span id="lblDailyMini" style="color:var(--green);">100 / 100 Left</span></div><div class="quota-bar-wrap"><div id="barDailyMini" class="quota-bar-fill" style="width:100%;"></div></div><div style="font-size:0.7rem;color:var(--muted);margin-top:3px;">Resets Daily 12:00 AM</div></div>
               </div>
             </div>
@@ -201,7 +201,7 @@
           <div class="card">
             <div class="card-header"><div class="card-title">Select Group-B Mains Mock Test Mode</div><span class="badge badge-green">No-Repeat Shield Active</span></div>
             <div class="mode-box featured">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div style="font-weight:800;font-size:1rem;">Full Mock Test (GSSSB Group-B Mains Pattern)</div><span class="badge badge-red">2 Mocks / Week</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div style="font-weight:800;font-size:1rem;">Full Mock Test (GSSSB Group-B Mains Pattern)</div><span id="badgeFullPace" class="badge badge-red">10 Total Mocks (Auto-Paced)</span></div>
               <div class="mode-meta"><span class="badge badge-dark">200 MCQs</span><span class="badge badge-dark">120 Mins</span><span class="badge badge-dark">+1 / -0.25</span></div>
               <div class="syllabus-grid">
                 <div class="syllabus-item"><span>1. Polity &amp; Constitution</span><strong>20 Qs</strong></div>
@@ -347,6 +347,7 @@ const CONFIG = {
   FREE_CODE: "MAINSFREE",
   PRO_PRICE: "₹149",
   WEEKLY_FULL_LIMIT: 2,
+  TOTAL_PRO_FULL_LIMIT: 10,
   DAILY_MINI_MCQ_LIMIT: 100,
   FREE_FULL_LIMIT: 1,
   FREE_MINI_LIMIT: 1,
@@ -368,7 +369,7 @@ const FULL_PATTERN = [
 
 const STATE = {
   deviceId: "", assignedProCode: "", selectedMiniSubject: "Polity & Constitution", selectedMiniCount: 15, fontScale: 1,
-  quotaInfo: { plan: "FREE", freeFullRemaining: 1, freeMiniRemaining: 1, weeklyFullRemaining: 2, dailyMiniRemaining: 100, mistakeCount: 0 },
+  quotaInfo: { plan: "FREE", freeFullRemaining: 1, freeMiniRemaining: 1, weeklyFullLimit: 2, weeklyFullRemaining: 2, totalProFullRemaining: 10, dailyMiniRemaining: 100, mistakeCount: 0 },
   examActive: false, sessionId: "", plan: "FREE", testType: "FULL", studentName: "", studentMobile: "", accessCode: "MAINSFREE",
   questions: [], answers: [], visited: [], marked: [], timeSpent: [],
   currentIdx: 0, qEnteredAt: 0, examStartedAt: 0, durationSec: 7200, remainingSec: 7200,
@@ -387,7 +388,9 @@ function saveQuotaCache(mobile, res) {
       assignedCode: q.assignedCode || res.assignedCode || "",
       freeFullRemaining: Number(q.freeFullRemaining ?? res.freeFullRemaining ?? 1),
       freeMiniRemaining: Number(q.freeMiniRemaining ?? res.freeMiniRemaining ?? 1),
+      weeklyFullLimit: Number(q.weeklyFullLimit ?? res.weeklyFullLimit ?? CONFIG.WEEKLY_FULL_LIMIT),
       weeklyFullRemaining: Number(q.weeklyFullRemaining ?? res.weeklyFullRemaining ?? CONFIG.WEEKLY_FULL_LIMIT),
+      totalProFullRemaining: Number(q.totalProFullRemaining ?? res.totalProFullRemaining ?? CONFIG.TOTAL_PRO_FULL_LIMIT),
       dailyMiniRemaining: Number(q.dailyMiniRemaining ?? res.dailyMiniRemaining ?? CONFIG.DAILY_MINI_MCQ_LIMIT),
       mistakeCount: Number(q.mistakeCount ?? res.mistakeCount ?? 0)
     }));
@@ -409,7 +412,7 @@ function resetToFreeTrialUI(mobile, message, showUpgradeModal) {
   clearQuotaCache(mobile);
   inpCode.value = CONFIG.FREE_CODE;
   saveProfile();
-  STATE.quotaInfo = { plan: "FREE", freeFullRemaining: CONFIG.FREE_FULL_LIMIT, freeMiniRemaining: CONFIG.FREE_MINI_LIMIT, weeklyFullRemaining: CONFIG.FREE_FULL_LIMIT, dailyMiniRemaining: 50, mistakeCount: 0 };
+  STATE.quotaInfo = { plan: "FREE", freeFullRemaining: CONFIG.FREE_FULL_LIMIT, freeMiniRemaining: CONFIG.FREE_MINI_LIMIT, weeklyFullLimit: CONFIG.FREE_FULL_LIMIT, weeklyFullRemaining: CONFIG.FREE_FULL_LIMIT, totalProFullRemaining: 0, dailyMiniRemaining: 50, mistakeCount: 0 };
   updateQuotaUI({ plan: "FREE", freeFullRemaining: CONFIG.FREE_FULL_LIMIT, freeMiniRemaining: CONFIG.FREE_MINI_LIMIT, mistakeCount: 0 });
   if (message) showToast(message);
   if (showUpgradeModal) {
@@ -498,24 +501,29 @@ function updateQuotaUI(res) {
   const mistakeCount = Number(q.mistakeCount ?? res.mistakeCount ?? STATE.quotaInfo.mistakeCount ?? 0);
   mistakeCountBadge.textContent = `${mistakeCount} Saved Mistakes`;
   if (plan === "PRO") {
-    const wkFull = Number(q.weeklyFullRemaining ?? res.weeklyFullRemaining ?? CONFIG.WEEKLY_FULL_LIMIT);
+    const wkLimit = Math.max(1, Number(q.weeklyFullLimit ?? res.weeklyFullLimit ?? CONFIG.WEEKLY_FULL_LIMIT));
+    const wkFull = Number(q.weeklyFullRemaining ?? res.weeklyFullRemaining ?? wkLimit);
+    const totalRem = Number(q.totalProFullRemaining ?? res.totalProFullRemaining ?? CONFIG.TOTAL_PRO_FULL_LIMIT);
     const dayMini = Number(q.dailyMiniRemaining ?? res.dailyMiniRemaining ?? CONFIG.DAILY_MINI_MCQ_LIMIT);
-    STATE.quotaInfo = { plan: "PRO", weeklyFullRemaining: wkFull, dailyMiniRemaining: dayMini, mistakeCount };
+    STATE.quotaInfo = { plan: "PRO", weeklyFullLimit: wkLimit, weeklyFullRemaining: wkFull, totalProFullRemaining: totalRem, dailyMiniRemaining: dayMini, mistakeCount };
     quotaTitle.innerHTML = `Pro Pass Active — <span style="color:var(--green);">All Premium Features Unlocked</span>`;
-    quotaSub.textContent = `Pro Pass (${CONFIG.PRO_PRICE}): 2 Full Mocks/Week + 100 Mini MCQs/Day`;
+    quotaSub.textContent = `${totalRem} / ${CONFIG.TOTAL_PRO_FULL_LIMIT} Total Full Mocks Left • Auto-paced before 27 Jan 2027`;
     btnGetProPass.classList.add("hidden"); proQuotaSplit.classList.remove("hidden");
-    lblWeeklyFull.textContent = `${wkFull} / ${CONFIG.WEEKLY_FULL_LIMIT} Left`;
-    barWeeklyFull.style.width = Math.max(0, Math.min(100, (wkFull / CONFIG.WEEKLY_FULL_LIMIT) * 100)) + "%";
+    lblWeeklyFull.textContent = `${wkFull} / ${wkLimit} Left`;
+    barWeeklyFull.style.width = Math.max(0, Math.min(100, (wkFull / wkLimit) * 100)) + "%";
+    lblWeeklySub.textContent = `Resets Mon 12 AM • ${totalRem} Total Left`;
     lblDailyMini.textContent = `${dayMini} / ${CONFIG.DAILY_MINI_MCQ_LIMIT} Left`;
     barDailyMini.style.width = Math.max(0, Math.min(100, (dayMini / CONFIG.DAILY_MINI_MCQ_LIMIT) * 100)) + "%";
+    badgeFullPace.textContent = `${wkLimit} Mocks / Week • ${totalRem} Total Left`;
     applyQuotaButtonLimits(wkFull, dayMini, true, mistakeCount);
   } else {
     const fullRem = Number(q.freeFullRemaining ?? res.freeFullRemaining ?? CONFIG.FREE_FULL_LIMIT);
     const miniRem = Number(q.freeMiniRemaining ?? res.freeMiniRemaining ?? CONFIG.FREE_MINI_LIMIT);
-    STATE.quotaInfo = { plan: "FREE", freeFullRemaining: fullRem, freeMiniRemaining: miniRem, weeklyFullRemaining: fullRem, dailyMiniRemaining: miniRem > 0 ? 50 : 0, mistakeCount };
+    STATE.quotaInfo = { plan: "FREE", freeFullRemaining: fullRem, freeMiniRemaining: miniRem, weeklyFullLimit: fullRem, weeklyFullRemaining: fullRem, totalProFullRemaining: 0, dailyMiniRemaining: miniRem > 0 ? 50 : 0, mistakeCount };
     quotaTitle.innerHTML = `Free Trial Mode — ${fullRem} Full &amp; ${miniRem} Mini Left`;
-    quotaSub.textContent = `Buy Pro Pass (${CONFIG.PRO_PRICE}): 2 Full Mocks/Week + 100 Mini MCQs/Day`;
+    quotaSub.textContent = `Buy Pro Pass (${CONFIG.PRO_PRICE}): 10 Full Mocks (auto-paced before 27 Jan 2027) + 100 Mini MCQs/Day`;
     btnGetProPass.classList.remove("hidden"); proQuotaSplit.classList.add("hidden");
+    badgeFullPace.textContent = "10 Total Mocks (Pro Auto-Paced)";
     applyQuotaButtonLimits(fullRem, miniRem > 0 ? 50 : 0, false, mistakeCount);
   }
 }
@@ -570,6 +578,25 @@ async function finalizeExam(reason) {
   } catch (e) { hideLoader(); STATE.examActive = true; startCountdown(); showToast("Network error."); }
 }
 
+function openWhatsAppPro() {
+  const name = (inpName.value.trim() || STATE.studentName || "Aspirant");
+  const mobile = (cleanMobile(inpMobile.value) || STATE.studentMobile || "Not Entered");
+  const codeLine = STATE.assignedProCode ? `Assigned Pro Pass Code: ${STATE.assignedProCode}\n` : "";
+  const msg =
+    `Hello Exam Matters Team,\n\n` +
+    `I want to activate my GSSSB CCE Group-B Mains (Advt. 378/202526) CBT Pro Pass (${CONFIG.PRO_PRICE}).\n` +
+    `Candidate Name: ${name}\n` +
+    `Registered Mobile: ${mobile}\n` +
+    codeLine +
+    `Included Benefits:\n` +
+    `- 10 Full Mocks (200 MCQs, auto-paced before 27 Jan 2027)\n` +
+    `- 100 Mini MCQs / Day + No-Repeat Shield\n` +
+    `- Mistake Notebook Revision + Weekly Progress Report\n` +
+    `- Watermarked Response Sheet PDF\n\n` +
+    `Please share payment QR / UPI details so I can send the screenshot for approval.`;
+  window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+}
+
 function persistExamDraft() { if (!STATE.examActive || !STATE.sessionId) return; try { localStorage.setItem(CONFIG.AUTOSAVE_KEY, JSON.stringify({ ...STATE, savedAt: Date.now() })); } catch (e) {} }
 function clearExamDraft() { try { localStorage.removeItem(CONFIG.AUTOSAVE_KEY); } catch (e) {} resumeBanner.classList.add("hidden"); }
 function checkPendingResumeSession() { try { const d = JSON.parse(localStorage.getItem(CONFIG.AUTOSAVE_KEY) || "null"); if (!d?.sessionId || !d.questions?.length || d.remainingSec <= 5) return clearExamDraft(); resumeTitle.textContent = `Unfinished: ${d.testType}`; resumeMeta.textContent = `Time Left: ${formatTimer(d.remainingSec)}`; resumeBanner.classList.remove("hidden"); } catch (e) { clearExamDraft(); } }
@@ -608,7 +635,6 @@ async function openProgressView(){ const m=cleanMobile(inpMobile.value); if(m.le
 function handlePdfDownload(){ if(STATE.lastResult?.plan!=="PRO"){ upgradeMsg.textContent=`Pro Pass (${CONFIG.PRO_PRICE}) required.`; return openModal("modalUpgrade"); } document.body.classList.add("pro-print-active"); window.print(); document.body.classList.remove("pro-print-active"); }
 function handleProgressPdfDownload(){ handlePdfDownload(); }
 function returnToDashboard(){ ["viewResult","viewExam","viewProgress"].forEach(id=>document.getElementById(id).classList.add("hidden")); viewDashboard.classList.remove("hidden"); loadDailyRank(); }
-function openWhatsAppPro(){ window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(`Pro Pass (${CONFIG.PRO_PRICE}) for ${inpName.value.trim()||"Aspirant"} (${cleanMobile(inpMobile.value)||"N/A"})`)}`, "_blank", "noopener"); }
 function cleanMobile(v){ const d=String(v||"").replace(/\D/g,""); return d.length>=10?d.slice(-10):d; }
 function formatDuration(s){ s=Math.max(0,Math.round(Number(s||0))); const m=Math.floor(s/60); return m?`${String(m).padStart(2,"0")}m ${String(s%60).padStart(2,"0")}s`:`${s}s`; }
 function escapeHtml(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
