@@ -581,11 +581,16 @@ async function finalizeExam(reason) {
 function openWhatsAppPro() {
   const name = (inpName.value.trim() || STATE.studentName || "Aspirant");
   const mobile = (cleanMobile(inpMobile.value) || STATE.studentMobile || "Not Entered");
+  const code = (STATE.assignedProCode || inpCode.value.trim().toUpperCase() || "Pending");
+
   const msg =
-    `(Advt. 378/202526) CBT Pro Pass (${CONFIG.PRO_PRICE}).\n` +
+    `Hello Exam Matters Team,\n\n` +
+    `I would like to activate my GSSSB CCE Group-B Mains (Advt. 378/202526) CBT Pro Pass (${CONFIG.PRO_PRICE}).\n\n` +
     `Candidate Name: ${name}\n` +
-    `Registered Mobile: ${mobile}\n\n` +
-    `Please share payment QR / UPI details so I can send the screenshot for approval.`;
+    `Registered Mobile: ${mobile}\n` +
+    `Assigned Pro Code: ${code}\n\n` +
+    `Please share the payment QR / UPI details so I can send the screenshot for activation.`;
+
   window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
 }
 
